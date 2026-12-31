@@ -70,7 +70,7 @@ private fun WidgetContent(
         modifier = GlanceModifier
             .fillMaxSize()
             .cornerRadius(18.dp)
-            .background(ColorProvider(Color(0xFF101014)))
+            .background(ColorProvider(Color.Transparent))
             .clickable(openApp)
     ) {
         Image(

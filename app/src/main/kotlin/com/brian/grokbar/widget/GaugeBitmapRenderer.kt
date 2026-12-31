@@ -2,8 +2,11 @@ package com.brian.grokbar.widget
 
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Path
+import android.graphics.PorterDuff
+import android.graphics.PorterDuffXfermode
 import android.graphics.RectF
 import android.graphics.Typeface
 import androidx.compose.ui.graphics.toArgb
@@ -16,7 +19,6 @@ import com.brian.grokbar.util.WeekProgress
 import kotlin.math.min
 
 object GaugeBitmapRenderer {
-    private val background = 0xFF101014.toInt()
     private val track = 0xFF1A1A20.toInt()
     private val trackEdge = 0xFF2C2C36.toInt()
     private val weekFill = 0xFFFFC44D.toInt()
@@ -36,7 +38,8 @@ object GaugeBitmapRenderer {
         val h = height.coerceAtLeast(64)
         val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bmp)
-        canvas.drawColor(background)
+        // Leave the ARGB bitmap transparent so the home-screen wallpaper shows through.
+        canvas.drawColor(Color.TRANSPARENT, PorterDuff.Mode.CLEAR)
 
         val captionLines = Formatters.timeLeftLines(snapshot.resetAtEpochMs)
         val captionPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -277,7 +280,10 @@ object GaugeBitmapRenderer {
 
         canvas.save()
         canvas.rotate(-48f, cx, cy)
-        val gap = ringPaint(background, ringStroke * 1.65f)
+        // Cut a transparent gap through the center mark.
+        val gap = ringPaint(Color.BLACK, ringStroke * 1.65f).apply {
+            xfermode = PorterDuffXfermode(PorterDuff.Mode.CLEAR)
+        }
         val reach = diameter * 0.62f
         canvas.drawLine(cx - reach, cy, cx + reach, cy, gap)
 
